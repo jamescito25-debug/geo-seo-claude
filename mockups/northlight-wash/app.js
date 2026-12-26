@@ -4,23 +4,21 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Each view has a dirty and a clean photo shot from the same camera.
-   The matrices map a real surface (driveway, roof slope, wall) to the photo, so the wash follows perspective. */
+   The matrices map a real surface (driveway, roof slope, garage front) to the photo, so the wash follows perspective. */
 const MAPS={
- drive:{f:[0.468098,-0.313856,0.241016,0.022076,-0.245432,0.571325,0.064369,-0.715627,1.0],i:[-1.513781,-1.309574,1.113038,-0.13616,-4.192249,2.427952,0.0,-2.91579,1.0]},
- roof:{f:[0.558687,0.115783,0.137299,-0.019596,0.463668,0.383365,0.347121,-0.110107,1.0],i:[1.935904,-0.500934,-0.073758,0.584239,1.955607,-0.829926,-0.607664,0.389211,1.0]},
- roof2:{f:[0.518472,0.074595,0.45592,-0.018185,0.247217,0.14135,0.322135,-0.092262,1.0],i:[2.009225,-0.90062,-0.788743,0.491919,2.868826,-0.629784,-0.601855,0.554805,1.0]},
- porch:{f:[0.197752,0.026541,0.689087,-0.006936,0.054426,0.495035,0.122866,-0.046711,1.0],i:[7.084121,-5.36486,-2.225785,6.189739,10.330314,-9.37914,-0.58127,1.141703,1.0]},
- gable:{f:[0.115034,0.056727,0.074738,0.016556,0.631501,0.3193,-0.293263,0.113454,1.0],i:[8.301734,-0.672862,-0.405606,-1.536776,1.909933,-0.494987,2.608945,-0.414014,1.0]},
- siding:{f:[0.103186,-0.023989,0.306239,-0.265996,0.659493,0.083456,-0.438219,-0.047979,1.0],i:[10.758917,0.150746,-3.30738,3.720212,3.849322,-1.460521,4.893252,0.250746,1.0]}
+ drive:{f:[0.4375,-0.388152,0.269531,-0.0,-0.355146,0.606944,-0.0,-0.748201,1.0],i:[0.636975,1.200236,-0.900161,-0.0,2.815744,-1.709,0.0,2.106744,-1.0]},
+ roof:{f:[0.440953,-0.043268,0.10625,0.032373,0.126961,0.411111,0.144476,-0.253541,1.0],i:[4.028863,0.28455,-0.545048,0.470899,7.416652,-3.099101,-0.462682,1.839315,1.0]},
+ roof2:{f:[0.451428,-0.095674,0.489063,0.020923,0.147696,0.105556,0.110543,-0.237065,1.0],i:[2.514992,-0.295087,-1.19884,-0.134756,5.786084,-0.544849,-0.30996,1.404298,1.0]},
+ siding:{f:[0.922656,0.0,0.035156,0.0,0.727778,0.136111,-0.0,-0.0,1.0],i:[1.083827,0.0,-0.038103,-0.0,1.374046,-0.187023,0.0,0.0,1.0]}
 };
-const VIEWS={street:{mode:0,fx:.25},drive:{mode:1,fx:.45},roof:{mode:2,fx:.5},siding:{mode:3,fx:.5}};
+const VIEWS={street:{mode:0,fx:.25},drive:{mode:1,fx:.49},roof:{mode:2,fx:.33},siding:{mode:3,fx:.42}};
 const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const imgs={};for(const v of Object.keys(VIEWS))for(const d of['dirty','clean'])imgs[v+'_'+d]=load(`img/${v}_${d}.webp`);
 const at=(m,a,b)=>{const w=m[6]*a+m[7]*b+m[8];return[(m[0]*a+m[1]*b+m[2])/w,(m[3]*a+m[4]*b+m[5])/w]};
 
 const FRAG=`precision highp float;
 uniform sampler2D aD,aC,bD,bC;uniform int aM,bM;uniform float aW,bW,aDry,bDry,T,time;uniform vec4 aX,bX;varying vec2 v;
-uniform mat3 mDrive,mRoof,mRoof2,mPorch,mGable,mSiding;
+uniform mat3 mDrive,mRoof,mRoof2,mSiding;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 vec2 on(mat3 m,vec2 p){vec3 q=vec3(p,1.)*m;return q.xy/q.z;}
@@ -38,21 +36,17 @@ vec3 wash(int m,float w,vec2 p){
     float age=W-(i+clamp(y/1.05,0.,1.));return vec3(done,done*(1.-smoothstep(.6,3.4,age)),0);}
   if(m==2){
     vec2 q=on(mRoof,p);if(box(q,.012)>.5)return slope(q,clamp(w/.62,0.,1.),0.);
-    q=on(mPorch,p);if(box(q,.02)>.5)return slope(q,clamp((w-.66)/.34,0.,1.),9.);
     q=on(mRoof2,p);if(box(q,.012)>.5)return slope(q,clamp((w-.38)/.62,0.,1.),5.);
-    q=on(mGable,p);float z=7.3*(1.-q.y),y=8.4*(1.-q.x);
-    if(q.x>-.03&&q.x<1.02&&z>-.1&&z<7.5-abs(y-4.2)*1.012)return vec3(0);
-    return vec3(1,0,0);}
-  vec2 q=on(mSiding,p);float z=7.3*(1.-q.y),y=8.4*(1.-q.x);
-  if(q.x<-.03||q.x>1.02||z<-.25||z>7.42-abs(y-4.2)*1.012)return vec3(1,0,0);
+    return vec3(0);}
+  vec2 q=on(mSiding,p);if(box(q,.0)<.5)return vec3(smoothstep(.7,1.,w),0,0);
   float lag=q.y*.10+n(vec2(q.x*34.,q.y*2.))*.11*q.y+n(vec2(q.x*9.,q.y*5.))*.05,d=w*1.32-lag-q.x;
   return vec3(smoothstep(0.,.05,d),smoothstep(0.,.05,d)*(1.-smoothstep(.15,.7,d)),smoothstep(-.12,0.,d)*(1.-smoothstep(0.,.12,d))*step(.001,w)*step(w,.999));}
 vec3 look(sampler2D D,sampler2D C,int m,float w,float dry,vec2 p){
   p=clamp(p,.001,.999);vec3 k=wash(m,w,p),d=texture2D(D,p).rgb,c=texture2D(C,p).rgb,o=mix(d,c,k.x);float wet=k.y*(1.-dry);
   if(wet>.001){
-    if(m==1){vec3 rf=vec3(0);for(int i=0;i<5;i++){vec2 r=vec2(p.x+(n(p*vec2(70.,24.)+float(i)*7.)-.5)*.02,1.115-p.y*.98+(float(i)-2.)*.016);rf+=texture2D(C,clamp(r,.001,.999)).rgb*.2;}float far=1.-smoothstep(.56,.95,p.y);o=mix(o*mix(1.,.88,wet),rf,wet*(.05+.20*far)*(.5+.5*n(p*vec2(14.,40.))));}
+    if(m==1){vec3 rf=vec3(0);for(int i=0;i<5;i++){vec2 r=vec2(p.x+(n(p*vec2(70.,24.)+float(i)*7.)-.5)*.02,1.205-p.y*.985+(float(i)-2.)*.016);rf+=texture2D(C,clamp(r,.001,.999)).rgb*.2;}float far=1.-smoothstep(.60,.95,p.y);o=mix(o*mix(1.,.88,wet),rf,wet*(.05+.20*far)*(.5+.5*n(p*vec2(14.,40.))));}
     else{o*=mix(1.,.86,wet);float g=n(vec2(p.x*420.,p.y*9.-time*1.4))*.6+n(vec2(p.x*900.,p.y*24.-time*3.))*.4;o+=wet*smoothstep(.55,1.,g)*.13;}}
-  if(k.z>0.){float g=n(vec2(p.x*190.,p.y*46.-time*1.6));o=mix(o,vec3(.93,.95,.95),k.z*(.30+.62*g));}
+  if(k.z>0.){vec2 q=vec2(p.x*1.78,p.y);float g=n(q*vec2(38.,20.)-vec2(0.,time*1.2))*.5+n(q*vec2(97.,51.)-vec2(0.,time*2.))*.3+n(q*vec2(231.,140.)-vec2(0.,time*3.))*.2;o=mix(o,vec3(.88,.90,.90),k.z*smoothstep(.25,.85,g)*.42);}
   return o;}
 vec2 cov(vec4 x,vec2 u,float z){return x.xy+(((u-.5)/z)+.5)*x.zw;}
 void main(){
@@ -66,9 +60,9 @@ const puff=(()=>{const c=document.createElement('canvas');c.width=c.height=64;co
 class Spray{ // water and mist on a plain 2D canvas
   constructor(){this.p=[]}
   add(x,y,n,s,up=1){for(let i=0;i<n&&this.p.length<260;i++){const a=Math.random()*6.283,v=Math.random()*s;this.p.push({x:x+Math.cos(a)*s*.12,y:y+Math.sin(a)*s*.05,vx:Math.cos(a)*v*1.1,vy:(Math.sin(a)*.5-.5*up)*v,r:s*(.10+Math.random()*.22),l:1,k:1.3+Math.random()*1.8})}}
-  fan(g,x0,y0,x1,y1,w){const a=Math.atan2(y1-y0,x1-x0)+Math.PI/2,cx=Math.cos(a)*w,cy=Math.sin(a)*w,q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'rgba(255,255,255,.85)');q.addColorStop(.5,'rgba(240,248,255,.35)');q.addColorStop(1,'rgba(240,248,255,.10)');g.fillStyle=q;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1+cx,y1+cy);g.lineTo(x1-cx,y1-cy);g.fill();
-    g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.beginPath();for(let i=0;i<22;i++){const t=Math.random()*2-1,s=Math.random()*.6,e=s+.15+Math.random()*.3;g.moveTo(lerp(x0,x1+cx*t,s),lerp(y0,y1+cy*t,s));g.lineTo(lerp(x0,x1+cx*t,e),lerp(y0,y1+cy*t,e))}g.stroke()}
-  draw(g,dt){for(const p of this.p){p.l-=p.k*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.r*2*dt;p.r*=1+1.1*dt;if(p.l>0){g.globalAlpha=p.l*.55;g.drawImage(puff,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}g.globalAlpha=1;this.p=this.p.filter(p=>p.l>0)}}
+  fan(g,x0,y0,x1,y1,w){const a=Math.atan2(y1-y0,x1-x0)+Math.PI/2,cx=Math.cos(a)*w,cy=Math.sin(a)*w,q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(.5,'rgba(240,248,255,.20)');q.addColorStop(1,'rgba(240,248,255,.04)');g.fillStyle=q;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1+cx,y1+cy);g.lineTo(x1-cx,y1-cy);g.fill();
+    g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=1;g.beginPath();for(let i=0;i<22;i++){const t=Math.random()*2-1,s=Math.random()*.6,e=s+.15+Math.random()*.3;g.moveTo(lerp(x0,x1+cx*t,s),lerp(y0,y1+cy*t,s));g.lineTo(lerp(x0,x1+cx*t,e),lerp(y0,y1+cy*t,e))}g.stroke()}
+  draw(g,dt){for(const p of this.p){p.l-=p.k*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.r*2*dt;p.r*=1+1.1*dt;if(p.l>0){g.globalAlpha=p.l*.3;g.drawImage(puff,p.x-p.r,p.y-p.r,p.r*2,p.r*2)}}g.globalAlpha=1;this.p=this.p.filter(p=>p.l>0)}}
 
 class Story{
   constructor(el,views,plan){this.el=el;this.views=views;this.plan=plan;this.p=0;this.stage=$('.stage',el);this.cv=$('.gl',el);this.fx=$('.fx',el);this.g=this.fx.getContext('2d');this.tool=$('.tool',el);this.spray=new Spray;this.tex={};this.copies=$$('.copy',el).map(e=>({e,a:+e.dataset.in,b:+e.dataset.out}));
@@ -79,7 +73,7 @@ class Story{
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(pr);gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(pr,'a'),2,gl.FLOAT,false,0,0);
     this.u=n=>this.loc[n]??=gl.getUniformLocation(pr,n);this.loc={};
-    for(const[n,k]of Object.entries({mDrive:'drive',mRoof:'roof',mRoof2:'roof2',mPorch:'porch',mGable:'gable',mSiding:'siding'}))gl.uniformMatrix3fv(this.u(n),false,MAPS[k].i);
+    for(const[n,k]of Object.entries({mDrive:'drive',mRoof:'roof',mRoof2:'roof2',mSiding:'siding'}))gl.uniformMatrix3fv(this.u(n),false,MAPS[k].i);
     ['aD','aC','bD','bC'].forEach((n,i)=>gl.uniform1i(this.u(n),i));
     // the first view shows as soon as its two photos are in; the rest follow
     for(const v of this.views)for(const d of['dirty','clean']){const im=await imgs[v+'_'+d],t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);this.tex[v+'_'+d]=t;if(d=='clean'){this.stage.classList.add('live');this.kick()}}}
@@ -103,7 +97,7 @@ class Story{
       if(k.kind=='disc'){const m=MAPS.drive.f,W=Math.min(w*7,6.9999),i=Math.floor(W),f=W-i,y=clamp(i%2?f*1.05:1.05-f*1.05,.015,1.05),turn=ss(.9,1,f),x=(i+.5+(i<6?turn:0))/7,c=this.px('drive',at(m,x,y)),l=this.px('drive',at(m,x-.044,y)),r=this.px('drive',at(m,x+.044,y)),size=Math.hypot(r[0]-l[0],r[1]-l[1])/.185;
         this.pic('img/cleaner.webp',size,size);el.style.transform=`translate(${c[0]-size*.454+(1-o)*this.w*.1}px,${c[1]-size*.572+(1-o)*this.h*.5}px)`;
         if(busy&&!calm){this.spray.add(c[0],c[1]+size*.035,2,size*.22,.7)}}
-      else{const roof=k.kind=='roof';let tgt;if(roof){const a=w<.55?at(MAPS.roof.f,clamp(w/.55),.18+.5*Math.abs(Math.sin(w*26))):at(MAPS.roof2.f,clamp((w-.55)/.42),.18+.5*Math.abs(Math.sin(w*26)));tgt=this.px('roof',a)}else tgt=this.px('siding',at(MAPS.siding.f,clamp(w*1.28-.04,.02,.98),lerp(.42,.86,.5+.5*Math.sin(w*30))));
+      else{const roof=k.kind=='roof';let tgt;if(roof){const a=w<.55?at(MAPS.roof.f,clamp(w/.55),.18+.5*Math.abs(Math.sin(w*26))):at(MAPS.roof2.f,clamp((w-.55)/.42),.18+.5*Math.abs(Math.sin(w*26)));tgt=this.px('roof',a)}else tgt=this.px('siding',at(MAPS.siding.f,clamp(w*1.28-.04,.02,.98),lerp(.16,.86,.5+.5*Math.sin(w*30))));
         const L=Math.max(this.w*.44,this.h*.5),gx=roof?lerp(tgt[0],this.w,.62):lerp(tgt[0],0,.62),gy=this.h*(this.w<this.h*.8?.70:1.02),dx=tgt[0]-gx,dy=tgt[1]-gy,ang=Math.atan2(dy,dx),tip=[gx+Math.cos(ang)*L*.62,gy+Math.sin(ang)*L*.62];
         this.pic('img/wand.webp',L,L/2);const flip=roof?1:-1,rot=roof?ang-Math.PI:ang,oy=(1-o)*this.h*.6;// photo points left, nozzle at (.077,.367)
         el.style.transform=`translate(${tip[0]}px,${tip[1]+oy}px) rotate(${rot}rad) scaleX(${flip}) translate(${-L*.077}px,${-L*.1835}px)`;
