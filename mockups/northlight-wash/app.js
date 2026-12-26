@@ -13,7 +13,7 @@ const MAPS={
  gable:{f:[0.115034,0.056727,0.074738,0.016556,0.631501,0.3193,-0.293263,0.113454,1.0],i:[8.301734,-0.672862,-0.405606,-1.536776,1.909933,-0.494987,2.608945,-0.414014,1.0]},
  siding:{f:[0.103186,-0.023989,0.306239,-0.265996,0.659493,0.083456,-0.438219,-0.047979,1.0],i:[10.758917,0.150746,-3.30738,3.720212,3.849322,-1.460521,4.893252,0.250746,1.0]}
 };
-const VIEWS={street:{mode:0,fx:.42},drive:{mode:1,fx:.45},roof:{mode:2,fx:.5},siding:{mode:3,fx:.5}};
+const VIEWS={street:{mode:0,fx:.25},drive:{mode:1,fx:.45},roof:{mode:2,fx:.5},siding:{mode:3,fx:.5}};
 const load=src=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const imgs={};for(const v of Object.keys(VIEWS))for(const d of['dirty','clean'])imgs[v+'_'+d]=load(`img/${v}_${d}.webp`);
 const at=(m,a,b)=>{const w=m[6]*a+m[7]*b+m[8];return[(m[0]*a+m[1]*b+m[2])/w,(m[3]*a+m[4]*b+m[5])/w]};
