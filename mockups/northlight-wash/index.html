@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northlight Exterior Wash</title>
+<meta name="claude:search" content="Scroll-driven concept website for a pressure washing company. Scrolling washes a grimy brick colonial clean: driveway, roof, then siding. Includes a clean-the-driveway mini game, a before and after slider, a pressure gauge and an instant quote calculator. Dark navy with yellow accents and full-screen house pictures.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="nav">
+  <a class="logo" href="#top" aria-label="Northlight Exterior Wash, home">
+    <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 29 17 15" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M20 12 36 3M21 15l16-3M18 9l9-7" stroke="#7fd4ea" stroke-width="3" stroke-linecap="round"/></svg>
+    <span><b>Northlight</b><small>Exterior wash</small></span>
+  </a>
+  <button id="menu" aria-expanded="false" aria-controls="links">Menu</button>
+  <nav id="links">
+    <a href="#try">Try the wand</a><a href="#house">House &amp; roof</a><a href="#compare">Before / after</a><a href="#quote">Instant quote</a><a href="#packages">Packages</a>
+    <button class="pill" data-quote>Free quote</button>
+  </nav>
+</header>
+
+<main id="top">
+<section class="story" id="story1" style="--len:620" aria-label="Washing the driveway">
+  <div class="stage">
+    <img class="poster" src="img/street_dirty.webp" alt="A brick colonial with a streaked roof, green siding and a grimy driveway">
+    <canvas class="gl" aria-hidden="true"></canvas><canvas class="fx" aria-hidden="true"></canvas>
+    <img class="tool" alt="" aria-hidden="true">
+    <div class="shade"></div>
+    <div class="hud"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="arc" cx="18" cy="18" r="14" pathLength="100"/></svg><p><small>Curb appeal</small><b><span class="score">38</span><i>/100</i></b><em class="step">1/6 · Before</em></p></div>
+    <div class="copy left hero" data-in="-1" data-out=".085">
+      <p class="tag">Soft wash · Pressure wash · Roof cleaning</p>
+      <h1>Scroll the <mark>grime off.</mark></h1>
+      <p>Nobody has washed this house in ten years. Keep scrolling and we'll do the driveway, the roof and the siding. Then you get a turn with the gear.</p>
+      <p class="row"><button class="ghost" id="play"><i></i>Watch the wash</button><button class="text" data-quote>or get a free quote →</button></p>
+    </div>
+    <div class="copy right" data-in=".19" data-out=".315"><p class="tag">The driveway · Pre-treat</p><h2>Treat it first.<br>Then wash it.</h2><p>Moss and mildew root into concrete. We soak it in cleaner so it lets go, instead of shaving the top and leaving the roots.</p></div>
+    <div class="copy right" data-in=".38" data-out=".67"><p class="tag">Surface cleaner · 20 inch</p><h2>Edge to edge.<br>No zebra stripes.</h2><p>Two spinning jets under a steel deck, held at one height. Each lane overlaps the last, and we finish the edges by hand.</p></div>
+    <div class="copy right" data-in=".87" data-out="2"><p class="tag">Driveway done</p><h2>Looks freshly<br>poured.</h2><p><a class="btn" href="#try">Now you try it</a></p></div>
+  </div>
+</section>
+
+<section class="band" id="try">
+  <div class="wrap">
+    <p class="tag">Try it yourself</p>
+    <div class="head"><div><h2>Clean this driveway.</h2><p>Click and hold, or press with a finger, to spray. The surface cleaner lays wide, even lanes. The wand is slower but gets into corners.</p></div>
+    <div class="chips" id="tools"><button class="on" data-tool="disc" aria-pressed="true">Surface cleaner · 20"</button><button data-tool="wand" aria-pressed="false">Wand · 25° tip</button><button id="sound" aria-pressed="false">Sound off</button></div></div>
+    <div class="game" id="game" tabindex="0" role="application" aria-label="Driveway washing game. Arrow keys move, hold space to spray.">
+      <canvas id="slab"></canvas>
+      <div class="meter"><p><small>Clean</small><b id="pct">0%</b></p><p><small>Time</small><b id="clock">0:00</b></p></div>
+      <button class="pro" id="pro">Watch a pro do it</button>
+      <div id="spots"></div>
+      <div class="done" id="done" hidden><h3>Spotless.</h3><p id="doneText"></p><p class="row"><button class="btn" data-quote>Send us to do yours</button><button class="ghost" id="again">Get it dirty again</button></p></div>
+    </div>
+    <ul class="stains" id="stains"></ul>
+  </div>
+</section>
+
+<section class="story" id="house" style="--len:860" aria-label="Washing the roof and siding">
+  <div class="stage">
+    <img class="poster" src="img/roof_dirty.webp" alt="Black algae streaks running down a shingle roof">
+    <canvas class="gl" aria-hidden="true"></canvas><canvas class="fx" aria-hidden="true"></canvas>
+    <img class="tool" alt="" aria-hidden="true">
+    <div class="shade"></div>
+    <div class="hud"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="arc" cx="18" cy="18" r="14" pathLength="100"/></svg><p><small>Curb appeal</small><b><span class="score">68</span><i>/100</i></b><em class="step">3/6 · Roof</em></p></div>
+    <div class="copy left" data-in="-1" data-out=".115"><p class="tag">The roof · Soft wash only</p><h2>That isn't age.<br>It's algae.</h2><p>The black streaks are living things eating the limestone in your shingles. High pressure strips a roof, so we use a gentle mix and let it do the work.</p></div>
+    <div class="copy left phone" data-in=".14" data-out=".335"><p class="tag">Roof · Soft wash</p><h2>Soak it.<br>Then rinse.</h2><p>The mix does the work. The water only carries it away.</p></div>
+    <div class="copy right" data-in=".35" data-out=".44"><p class="tag">Roof done</p><h2>Streaks out.<br>Shingles safe.</h2><p>Low-pressure rinse, top to bottom. The granules stay where they belong.</p></div>
+    <div class="copy left" data-in=".525" data-out=".60"><p class="tag">The siding</p><h2>Shady sides<br>always go green.</h2><p>Damp shade grows algae and mildew. Scrubbing smears it around. The right soap kills it.</p></div>
+    <div class="copy right" data-in=".65" data-out=".79"><p class="tag">Siding · Soft wash</p><h2>Garden-hose soft.<br>Properly strong soap.</h2><p>Soap goes on, sits, and rinses off at low pressure so water never gets driven behind the vinyl.</p></div>
+    <div class="copy left" data-in=".925" data-out="2"><p class="tag">Same house · One visit</p><h2>Welcome back<br>to your house.</h2><p>Driveway, roof and siding in a single day. You don't even need to be home.</p><p><button class="btn" data-quote>Get my free quote</button></p></div>
+  </div>
+</section>
+
+<section class="band" id="compare">
+  <div class="wrap">
+    <h2>One house. One day.</h2><p>Drag the line. No paint, no new roof. Everything on the right has simply been washed.</p>
+    <div class="ba" id="ba"><img src="img/street_clean.webp" alt="The house after washing"><img class="top" src="img/street_dirty.webp" alt="The same house before washing"><span class="l">Before</span><span class="r">After</span><i class="bar"><b>‹ ›</b></i><input id="baRange" type="range" min="0" max="100" value="46" step=".1" aria-label="Reveal before or after"></div>
+  </div>
+</section>
+
+<section class="band blue" id="pressure">
+  <div class="wrap two">
+    <div><p class="tag">Not everything gets blasted</p><h2>The right pressure for every surface.</h2><p>Most pressure-washing damage comes from using one setting on everything. Pick a surface.</p><div class="chips" id="surfaces"></div></div>
+    <div class="card gauge"><svg viewBox="0 0 320 215" id="dial" role="img" aria-label="Pressure gauge"></svg><div class="facts" aria-live="polite"><p><small>Method</small><b id="gm"></b></p><p><small>Tool</small><span id="gt"></span></p><p class="full" id="gn"></p></div></div>
+  </div>
+</section>
+
+<section class="band" id="quote">
+  <div class="wrap two">
+    <div><p class="tag">Instant quote</p><h2>Price your house in 20 seconds.</h2>
+      <p class="lab" id="hl">Your home</p><div class="chips" id="homes" role="group" aria-labelledby="hl"></div>
+      <p class="lab" id="sl">What should we wash?</p><div class="chips" id="services" role="group" aria-labelledby="sl"></div>
+      <label class="check"><input type="checkbox" id="heavy"> Heavy green or black growth (shady or wooded lot)</label></div>
+    <div class="card est"><small>Your estimate</small><p class="price" id="price" aria-live="polite"></p><p class="bundle" id="bundle">Bundle · 15% off applied</p><p id="estNote">Sample range. We'd measure at a free visit and text you one exact price.</p><button class="btn wide" data-quote>Lock in a free estimate</button></div>
+  </div>
+</section>
+
+<section class="band blue" id="how">
+  <div class="wrap"><p class="tag">How we work</p><h2>Clean, not damaged.</h2><ol class="steps" id="steps"></ol></div>
+</section>
+
+<section class="band" id="packages">
+  <div class="wrap"><p class="tag">Packages</p><h2>Pick a wash.</h2><div class="packs" id="packs"></div></div>
+</section>
+
+<section class="last"><img src="img/street_clean.webp" alt="" loading="lazy"><div class="wrap"><h2>Your turn.</h2><p>Tell us the address and we'll send a price. No visit needed for most houses.</p><button class="btn" data-quote>Get a free quote</button></div></section>
+</main>
+
+<footer><div class="wrap"><p><b>Northlight Exterior Wash</b><br>Houses, roofs, driveways, decks and gutters.</p><p class="fl"><a href="#try">Try the wand</a><a href="#house">House &amp; roof</a><a href="#compare">Before / after</a><a href="#quote">Instant quote</a><a href="#packages">Packages</a></p><p class="note">Concept mock-up. The business, prices and house are made up for demonstration.</p></div></footer>
+
+<div class="dock" id="dock"><p><small>Free estimates · Text back same day</small><b>House washes from $199</b></p><button class="btn" data-quote>Free quote</button></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="form"><button type="button" class="x" id="close" aria-label="Close">×</button><h2 id="dt">Free quote</h2><p id="sum"></p>
+    <label>Name<input id="fname" autocomplete="name" required></label><label>Mobile number<input id="fphone" type="tel" autocomplete="tel" required></label><label>Street address<input id="faddr" autocomplete="street-address" required></label>
+    <button class="btn wide">Text me a price</button></form>
+  <div id="thanks" hidden><h2>That's the whole flow.</h2><p>On a live site this request would now be on the crew's phone. This is a mock-up, so nothing was sent.</p><button class="btn" id="ok">Back to the site</button></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
